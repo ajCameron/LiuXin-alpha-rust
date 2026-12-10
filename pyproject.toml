@@ -1,0 +1,41 @@
+[build-system]
+requires = ["maturin>=1.9,<2"]
+build-backend = "maturin"
+
+[project]
+name = "liuxin-alpha-rust"
+version = "0.1.0"
+description = "Rust storage cache backend for LiuXin-alpha"
+readme = "README.md"
+requires-python = ">=3.14,<3.15"
+license = "GPL-3.0-only"
+license-files = ["LICENSE", "COPYRIGHT", "NOTICE"]
+
+[project.optional-dependencies]
+host = ["liuxin-alpha"]
+test = ["pytest>=8", "ruff>=0.14"]
+benchmark = ["psutil>=6"]
+
+[project.urls]
+Repository = "https://github.com/ajCameron/LiuXin-alpha-rust"
+
+[tool.maturin]
+manifest-path = "crates/python/Cargo.toml"
+python-source = "python"
+module-name = "liuxin_alpha_rust._native"
+features = ["pyo3/extension-module"]
+include = [
+  { path = "tests/*.py", format = "sdist" },
+  { path = "scripts/*.py", format = "sdist" },
+  { path = "benchmarks/*.py", format = "sdist" },
+  { path = "benchmarks/*.md", format = "sdist" },
+  { path = "benchmarks/*.json", format = "sdist" },
+  { path = ".github/workflows/*.yml", format = "sdist" },
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py314"
+line-length = 100

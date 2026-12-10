@@ -1,0 +1,13 @@
+LiuXin-alpha Rust cache plugin
+SPDX-License-Identifier: GPL-3.0-only
+
+The Python code under python/liuxin_alpha_rust/_adapter is adapted from
+LiuXin-alpha's caches/cache_plugins/schema_backed implementation:
+https://github.com/ajCameron/LiuXin-alpha
+Revision: 72f3b5e11c09b626966955eb29e1ed248bc5fe60
+Original copyright notices are preserved in COPYRIGHT; see LICENSE.
+
+Changes: Rust-owned table storage, scalar/relation field maps, physical link
+records and indexes; local imports and class names; abbreviated docstrings.
+The Python database coordination and API behavior remain derived from that
+implementation. These adapters are maintained here, not generated at install.

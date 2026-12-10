@@ -1,0 +1,18 @@
+[package]
+name = "liuxin-python"
+description = "Python bindings for LiuXin-alpha's Rust storage engine"
+repository = "https://github.com/ajCameron/LiuXin-alpha-rust"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lib]
+name = "_native"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+liuxin-cache-core = { path = "../cache-core" }
+pyo3 = { version = "0.27", features = ["num-bigint"] }
+num-bigint = "0.4"
+indexmap = "2"
