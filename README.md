@@ -6,6 +6,8 @@ main tables, all four link cardinalities, fields, invalidation, and legacy write
 
 **This initial implementation is a compatibility baseline, not a demonstrated
 performance improvement.** See [benchmark results](benchmarks/RESULTS.md).
+For real libraries, and where Rust could help instead, see
+[the notes on large libraries](docs/large-libraries-2026-12-28.md).
 
 ## Use
 
