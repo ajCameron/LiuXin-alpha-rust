@@ -9,7 +9,7 @@ from liuxin_alpha_rust._views import RowView
 
 if TYPE_CHECKING:
     from LiuXin_alpha.databases.api.database_api.database_api import DatabaseAPI
-from collections.abc import Iterable, Mapping
+from collections.abc import Collection, Iterable, Mapping
 from copy import deepcopy
 from typing import Any, cast
 
@@ -96,6 +96,15 @@ class RustMainTableCache(StorageCacheSingleTableAPI):
 
     def get_values_for(self, column):
         return self._store.values(column)
+
+    def search_columns(self, columns: Collection[str]) -> Mapping[str, Mapping[int, Any]]:
+        """Copy selected columns for host search, omitting only missing/None values.
+
+        The host holds its cache lock while reading. The table retains no copies,
+        so refreshes and reloads need no additional search-cache invalidation.
+        Callers must not mutate the returned values.
+        """
+        return self._store.search_columns(list(columns))
 
     def get_unique_values(self, column):
         return set(self._store.unique(column))

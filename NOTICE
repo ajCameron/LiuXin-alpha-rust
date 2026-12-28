@@ -11,3 +11,9 @@ Changes: Rust-owned table storage, scalar/relation field maps, physical link
 records and indexes; local imports and class names; abbreviated docstrings.
 The Python database coordination and API behavior remain derived from that
 implementation. These adapters are maintained here, not generated at install.
+
+The optional selected-column and reverse-link search hooks follow the contracts
+in LiuXin-alpha's whole_table_search.py and schema_backed/search_copies.py at
+revision 94bb9313c06e29f824e35679999406e8cb68628c (GPL-3.0-only).
+Changes: Rust builds minimal snapshots directly from native column/link storage;
+the Python host retains predicate evaluation and text normalization.

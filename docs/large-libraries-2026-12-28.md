@@ -68,3 +68,11 @@ Checked against PR 274 at `ae12cb5b`:
   the host's no longer does.
 - The contracts don't cover searching or reading rows on demand, so passing them says nothing
   about either.
+
+## Rust follow-up
+
+The [current-main review and implementation](../dev-docs/host-main-search-2026-12-28.md)
+adds native selected-column and reverse-link hooks, with Linux/Windows search
+equivalence tests and a separate synthetic benchmark. The original measurements
+above remain historical: eager cache startup and memory use are still follow-up
+work, and these measurements do not describe the independent database provider.

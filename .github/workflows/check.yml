@@ -20,12 +20,12 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: ajCameron/LiuXin-alpha
-          ref: 814a59c5c8808246b4da14da2b3325a8e15a9e96
+          ref: 94bb9313c06e29f824e35679999406e8cb68628c
           path: .host
       - uses: actions/checkout@v4
         with:
           repository: ajCameron/LiuXin-alpha-plugins
-          ref: 85119623a28076e985a3dbc0eeefe2cc2a1b7ae7
+          ref: 3a03105e197e14e8d6b8f5d7a03eb3f44d8702af
           path: .sdk
       - uses: actions/setup-python@v5
         with:
@@ -34,7 +34,7 @@ jobs:
         with:
           components: rustfmt, clippy
       - name: Install build and host test dependencies
-        run: python -m pip install "maturin>=1.9,<2" pytest ruff psutil chardet cssselect lxml numpy python-dateutil
+        run: python -m pip install "maturin>=1.9,<2" pytest ruff psutil chardet cssselect lxml numpy python-dateutil prompt-toolkit
       - name: Check Rust
         run: |
           cargo fmt --all --check
@@ -52,7 +52,7 @@ jobs:
       - name: Test installed wheel
         run: python -m pytest -c pyproject.toml tests --host .host --sdk .sdk -q
       - name: Host contracts and legacy writes
-        run: python scripts/run_contracts.py --host .host --sdk .sdk -q
+        run: python scripts/run_contracts.py --host .host --sdk .sdk --whole-table-search -q
       - name: Benchmark smoke check
         run: python benchmarks/cache_paths.py --host .host --sdk .sdk --rows 100 --fanout 4 --repeat 2 --output benchmark-results.json
       - uses: actions/upload-artifact@v4
