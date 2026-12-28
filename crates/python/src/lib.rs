@@ -357,6 +357,35 @@ impl ColumnStore {
             })
             .collect()
     }
+    /// Copy selected columns without materializing rows or hashing their values.
+    fn search_columns<'py>(
+        &self,
+        py: Python<'py>,
+        columns: Vec<String>,
+    ) -> PyResult<Bound<'py, PyDict>> {
+        let result = PyDict::new(py);
+        for column in columns {
+            if result.contains(&column)? {
+                continue;
+            }
+            let values = PyDict::new(py);
+            let mut previous = None;
+            for id in &self.table.order {
+                if previous == Some(id) {
+                    continue;
+                }
+                previous = Some(id);
+                match self.table.get(id, &column) {
+                    Some(value) if !matches!(value, Value::Null) => {
+                        values.set_item(id, value.object(py)?)?;
+                    }
+                    _ => {}
+                }
+            }
+            result.set_item(column, values)?;
+        }
+        Ok(result)
+    }
     fn unique(&self, py: Python<'_>, column: &str) -> PyResult<Vec<Py<PyAny>>> {
         let index = self
             .indexes
@@ -510,6 +539,47 @@ impl LinkStore {
             .values()
             .map(|record| record.clone_ref(py))
             .collect()
+    }
+    /// Minimal physical links, with the host's last-row-wins identity semantics.
+    #[pyo3(signature = (id_column, type_column))]
+    fn links_back<'py>(
+        &self,
+        py: Python<'py>,
+        id_column: Option<&str>,
+        type_column: Option<&str>,
+    ) -> PyResult<Bound<'py, PyDict>> {
+        let links = PyDict::new(py);
+        for record in self.links.records.values() {
+            let record = record.borrow(py);
+            let column_value = |column: &str| {
+                record
+                    .row
+                    .iter()
+                    .find(|(name, _)| name == column)
+                    .map(|(_, value)| value)
+                    .unwrap_or(&Value::Null)
+                    .object(py)
+            };
+            let key = match id_column {
+                Some(column) => column_value(column)?,
+                None => record.sequence.into_py_any(py)?,
+            };
+            let kind = match type_column {
+                Some(column) => column_value(column)?,
+                None => py.None(),
+            };
+            links.set_item(key, (&record.src_id, &record.dst_id, kind))?;
+        }
+        let result = PyDict::new(py);
+        for link in links.values().iter() {
+            let destination = link.get_item(1)?;
+            if let Some(among) = result.get_item(&destination)? {
+                among.cast::<PyList>()?.append(link)?;
+            } else {
+                result.set_item(destination, PyList::new(py, [link])?)?;
+            }
+        }
+        Ok(result)
     }
     fn get(
         &self,

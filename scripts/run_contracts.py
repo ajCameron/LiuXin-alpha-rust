@@ -39,12 +39,40 @@ class RustContracts:
             if module.__name__.endswith("test_storage_cache_schema_backed"):
                 module.SchemaBackedStorageCache = StorageCache
                 module.create_loaded_test_cache = create
+            elif module.__name__.endswith("test_whole_table_search"):
+                from LiuXin_alpha.caches.cache import create_cache
+
+                def query_cache(db, storage_type="schema_backed", **kwargs):
+                    return create_cache(
+                        db,
+                        "rust_backed" if storage_type == "schema_backed" else storage_type,
+                        **kwargs,
+                    )
+
+                module.create_cache = query_cache
+        for item in items:
+            if (
+                item.module.__name__.endswith("test_whole_table_search")
+                and item.name == "test_a_dangling_link_is_still_reported"
+            ):
+                import pytest
+
+                item.add_marker(
+                    pytest.mark.skip(
+                        reason="Mutates Python-private row dictionaries; Rust equivalent is in test_bulk_search.py"
+                    )
+                )
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--host", type=Path, required=True)
     parser.add_argument("--sdk", type=Path)
+    parser.add_argument(
+        "--whole-table-search",
+        action="store_true",
+        help="Also run current-host search equivalence tests with the Rust cache",
+    )
     args, extra = parser.parse_known_args()
     host = args.host.resolve()
     configure_sources(host, args.sdk.resolve() if args.sdk else None)
@@ -71,6 +99,7 @@ def main() -> int:
                 f"{scratch}/tests",
                 str(suite / "test_cache_plugin_contract.py"),
                 str(suite / "test_storage_cache_schema_backed.py"),
+                *([str(suite / "test_whole_table_search.py")] if args.whole_table_search else []),
                 *extra,
             ],
             plugins=[RustContracts()],

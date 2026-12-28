@@ -126,7 +126,18 @@ def test_registration_and_native_ownership(host):
 
 
 def test_failed_full_reindex_preserves_previous_index(host):
-    _, tables = table_pair(host, [{"id": 1, "value": "old"}])
+    _, (reference, rust) = table_pair(host, [{"id": 1, "value": "old"}])
+    tables = [rust]
+    if hasattr(reference, "search_columns"):
+        # Current main builds value indexes on demand. The Rust snapshot cache
+        # still hashes eagerly; bulk search support does not change that contract.
+        reference._replace_rows([{"id": 2, "value": []}])
+        assert reference.row_ids == (2,)
+        assert reference.search_columns(["value"])["value"] == {2: []}
+        with pytest.raises(TypeError):
+            reference.get_ids_for_value("value", "old")
+    else:
+        tables.append(reference)
     for table in tables:
         with pytest.raises(TypeError):
             table._replace_rows([{"id": 2, "value": []}])

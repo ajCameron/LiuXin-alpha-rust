@@ -202,6 +202,14 @@ class RustLinkTable(
         self._next_sequence = len(row_dicts)
         self._table_type = self._infer_table_type(self._records)
 
+    def links_back(self):
+        """Copy source, destination and raw type by destination for host search.
+
+        Read under the host cache lock; callers must not mutate returned values.
+        Copies are built from the current store and are not retained.
+        """
+        return self._store.links_back(self._id_column, self.link_spec.type_link_col)
+
     def _record_from_row(
         self, row_dict: Mapping[str, Any], sequence: int
     ) -> _CachedLinkRecord | None:
