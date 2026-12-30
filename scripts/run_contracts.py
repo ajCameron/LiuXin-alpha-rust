@@ -9,6 +9,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+from liuxin_testing import supervised_main
+
 
 def configure_sources(host: Path, sdk: Path | None) -> None:
     sys.dont_write_bytecode = True
@@ -78,4 +80,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(supervised_main(main, __file__))

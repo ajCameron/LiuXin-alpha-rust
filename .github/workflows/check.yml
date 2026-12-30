@@ -30,6 +30,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.14'
+      - name: Install pinned test ownership helper
+        uses: ./.github/actions/testing-helper
+        with:
+          revision: 16af19d3514fa6bf4826200d1c326a512edb267a
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
@@ -39,7 +43,7 @@ jobs:
         run: |
           cargo fmt --all --check
           cargo clippy --workspace --all-targets --locked -- -D warnings
-          cargo test --workspace --locked
+          python -m liuxin_testing run -- cargo test --workspace --locked
       - name: Check Python
         run: |
           python -m ruff check python scripts tests benchmarks
@@ -50,11 +54,11 @@ jobs:
         shell: bash
         run: python -m pip install --no-deps dist/*.whl
       - name: Test installed wheel
-        run: python -m pytest -c pyproject.toml tests --host .host --sdk .sdk -q
+        run: python -m liuxin_testing run -- python -m pytest -c pyproject.toml tests --host .host --sdk .sdk -q
       - name: Host contracts and legacy writes
-        run: python scripts/run_contracts.py --host .host --sdk .sdk -q
+        run: python -m liuxin_testing run -- python scripts/run_contracts.py --host .host --sdk .sdk -q
       - name: Benchmark smoke check
-        run: python benchmarks/cache_paths.py --host .host --sdk .sdk --rows 100 --fanout 4 --repeat 2 --output benchmark-results.json
+        run: python -m liuxin_testing run -- python benchmarks/cache_paths.py --host .host --sdk .sdk --rows 100 --fanout 4 --repeat 2 --output benchmark-results.json
       - uses: actions/upload-artifact@v4
         with:
           name: wheel-${{ matrix.os }}
